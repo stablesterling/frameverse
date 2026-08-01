@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameVerse — Community Photo Reviews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #0b0d12;
+      --surface: #14171f;
+      --surface-2: #1b1f2a;
+      --paper: #f5f3ee;
+      --muted: #8b8fa3;
+      --flash: #ff6b35;
+      --safelight: #7dd3c0;
+      --line: rgba(245, 243, 238, 0.08);
+      --shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+      --glow: 0 0 40px rgba(255, 107, 53, 0.15);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--flash);
+      color: var(--ink);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--flash);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: var(--flash);
+      border-radius: 4px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    /* ---------- NAV ---------- */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(11, 13, 18, 0.5);
+      border-bottom: 1px solid var(--line);
+      transition: background 0.3s ease;
+    }
+
+    nav {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+    }
+    .logo .aperture {
+      width: 32px;
+      height: 32px;
+      position: relative;
+      filter: drop-shadow(0 0 12px rgba(255, 107, 53, 0.3));
+    }
+    .logo svg {
+      width: 100%;
+      height: 100%;
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      font-size: 14px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .nav-links a {
+      transition: color 0.25s ease, transform 0.2s ease;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--flash);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover {
+      color: var(--paper);
+      transform: translateY(-1px);
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 26px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.3s ease, background 0.3s ease;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: var(--flash);
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(255, 107, 53, 0.4);
+    }
+    .btn-ghost {
+      border-color: var(--line);
+      color: var(--paper);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover {
+      border-color: var(--flash);
+      transform: translateY(-3px);
+      background: rgba(255, 107, 53, 0.08);
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 0 80px;
+      perspective: 1600px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 70%;
+      height: 120%;
+      background: radial-gradient(ellipse at 70% 50%, rgba(255, 107, 53, 0.06), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 50px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hero .eyebrow {
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(44px, 5.6vw, 78px);
+      max-width: 640px;
+      line-height: 1.02;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--flash);
+      text-shadow: 0 0 40px rgba(255, 107, 53, 0.2);
+    }
+    .hero p.lede {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 18px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta {
+      margin-top: 56px;
+      display: flex;
+      gap: 48px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .hero-meta div span {
+      display: block;
+    }
+    .hero-meta .num {
+      font-size: 28px;
+      color: var(--paper);
+      font-weight: 500;
+    }
+    .hero-meta .label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* --- 3D photo stack - now shows latest user upload --- */
+    .stack-stage {
+      position: relative;
+      height: 540px;
+      transform-style: preserve-3d;
+    }
+    .stack {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.08s ease-out;
+    }
+    .print {
+      position: absolute;
+      width: 300px;
+      height: 380px;
+      left: 50%;
+      top: 50%;
+      border-radius: 12px;
+      transform-style: preserve-3d;
+      box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+      background: var(--surface);
+      transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.4s ease;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .print img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .print .placeholder-tone {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 40%, #d97a3f, #3a2b22 70%);
+    }
+    .print .info {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 18px 18px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(245, 243, 238, 0.9);
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: 0.02em;
+    }
+    .print .review-count {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(11, 13, 18, 0.7);
+      backdrop-filter: blur(4px);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .print .review-count i {
+      color: var(--flash);
+    }
+
+    .print:nth-child(1) {
+      transform: translate(-50%, -50%) translateZ(0px) rotate(-10deg) translateX(-8px);
+    }
+    .print:nth-child(2) {
+      transform: translate(-50%, -50%) translateZ(-50px) translateX(70px) translateY(-22px) rotate(5deg);
+    }
+    .print:nth-child(3) {
+      transform: translate(-50%, -50%) translateZ(-100px) translateX(-72px) translateY(34px) rotate(-4deg);
+    }
+    .print:nth-child(4) {
+      transform: translate(-50%, -50%) translateZ(-150px) translateX(30px) translateY(72px) rotate(12deg);
+    }
+
+    .glow-ring {
+      position: absolute;
+      width: 130%;
+      height: 130%;
+      left: -15%;
+      top: -15%;
+      border: 1px dashed rgba(255, 107, 53, 0.08);
+      border-radius: 50%;
+      animation: pulse-ring 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse-ring {
+      0%,
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 0.4;
+      }
+      50% {
+        transform: scale(1.08) rotate(180deg);
+        opacity: 1;
+      }
+    }
+
+    /* ---------- SECTION ---------- */
+    section {
+      padding: 100px 0;
+      position: relative;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 50px;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: clamp(32px, 3.6vw, 48px);
+      max-width: 560px;
+    }
+    .section-head p {
+      color: var(--muted);
+      max-width: 380px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ---------- UPLOAD SECTION ---------- */
+    .upload-area {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 40px 48px;
+      border: 1px solid var(--line);
+      box-shadow: var(--glow);
+    }
+    .upload-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 32px;
+    }
+    .upload-form .full-width {
+      grid-column: 1 / -1;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .form-group input,
+    .form-group textarea {
+      background: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: var(--paper);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--flash);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+    .form-group input::file-selector-button {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 16px;
+      color: var(--paper);
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      margin-right: 12px;
+    }
+    .form-group input::file-selector-button:hover {
+      background: var(--flash);
+      color: var(--ink);
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .upload-btn {
+      justify-self: end;
+      padding: 14px 40px;
+      font-size: 16px;
+    }
+
+    /* ---------- GALLERY GRID ---------- */
+    .gallery {
+      columns: 4 220px;
+      column-gap: 20px;
+    }
+    .gcard {
+      break-inside: avoid;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--line);
+      transform: perspective(800px) rotateX(0deg);
+      transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.5s ease, border-color 0.3s ease;
+      cursor: default;
+      background: var(--surface);
+    }
+    .gcard:hover {
+      transform: perspective(800px) rotateX(4deg) translateY(-8px) scale(1.02);
+      box-shadow: var(--shadow), 0 0 30px rgba(255, 107, 53, 0.06);
+      border-color: rgba(255, 107, 53, 0.2);
+      z-index: 2;
+    }
+    .gcard img {
+      width: 100%;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .gcard:hover img {
+      transform: scale(1.04);
+    }
+    .gcard .cap {
+      padding: 14px 16px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+    .gcard .cap .title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--paper);
+    }
+    .gcard .cap .who {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gcard .cap .who i {
+      color: var(--flash);
+    }
+    .gcard .cap .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .gcard .cap .meta .review-btn {
+      cursor: pointer;
+      transition: color 0.3s ease, transform 0.2s ease;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .gcard .cap .meta .review-btn:hover {
+      color: var(--flash);
+      transform: scale(1.05);
+      background: rgba(255, 107, 53, 0.08);
+    }
+    .gcard .cap .meta .review-btn i {
+      font-size: 14px;
+    }
+
+    .empty-gallery {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .empty-gallery i {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+    .empty-gallery h3 {
+      font-size: 20px;
+      color: var(--paper);
+      margin-bottom: 8px;
+    }
+
+    /* ---------- REVIEW MODAL ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 32px 36px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      font-size: 20px;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+    .modal-close:hover {
+      color: var(--paper);
+      transform: rotate(90deg);
+    }
+    .modal .review-photo {
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .modal .review-photo img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+    }
+    .modal .review-list {
+      margin: 16px 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .modal .review-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal .review-item:last-child {
+      border-bottom: none;
+    }
+    .modal .review-item .reviewer {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--paper);
+    }
+    .modal .review-item .review-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .modal .review-item .review-stars {
+      color: var(--flash);
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin-top: 2px;
+    }
+    .modal .review-form {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .modal .review-form .form-group {
+      margin-bottom: 12px;
+    }
+    .modal .review-form .form-group label {
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .modal .review-form input,
+    .modal .review-form textarea {
+      background: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--paper);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+    .modal .review-form input:focus,
+    .modal .review-form textarea:focus {
+      border-color: var(--flash);
+    }
+    .modal .review-form textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .modal .review-form .star-select {
+      display: flex;
+      gap: 8px;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .modal .review-form .star-select .star {
+      color: var(--muted);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .modal .review-form .star-select .star.active {
+      color: var(--flash);
+    }
+    .modal .review-form .star-select .star:hover {
+      transform: scale(1.2);
+    }
+    .modal .review-form .submit-review {
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    /* ---------- TOAST ---------- */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      z-index: 200;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+      max-width: 400px;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast .toast-title {
+      font-weight: 600;
+      color: var(--paper);
+      margin-bottom: 4px;
+    }
+    .toast .toast-msg {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .stack-stage {
+        height: 380px;
+        margin-top: 40px;
+      }
+      .print {
+        width: 220px;
+        height: 280px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .upload-form {
+        grid-template-columns: 1fr;
+      }
+      .upload-form .full-width {
+        grid-column: 1;
+      }
+      .upload-btn {
+        justify-self: stretch;
+      }
+      .gallery {
+        columns: 2 160px;
+      }
+      .wrap {
+        padding: 0 22px;
+      }
+      .hero h1 {
+        font-size: 38px;
+      }
+      .upload-area {
+        padding: 28px 20px;
+      }
+      .modal {
+        padding: 24px 20px;
+        margin: 10px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .gallery {
+        columns: 1;
+      }
+      .hero-meta {
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+      .upload-area {
+        padding: 20px 16px;
+      }
+      nav {
+        padding: 12px 20px;
+      }
+      .modal {
+        padding: 20px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="wrap">
+      <div class="logo">
+        <span class="aperture">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14" stroke="#FF6B35" stroke-width="1.4" />
+            <path d="M16 4 L22 12 L12 12 Z" fill="#FF6B35" opacity=".85" />
+            <path d="M28 16 L20 22 L20 12 Z" fill="#7DD3C0" opacity=".85" />
+            <path d="M16 28 L10 20 L20 20 Z" fill="#F5F3EE" opacity=".7" />
+            <path d="M4 16 L12 10 L12 20 Z" fill="#FF6B35" opacity=".5" />
+          </svg>
+        </span>
+        FrameVerse
+      </div>
+      <div class="nav-links">
+        <a href="#upload">Upload</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#status">Live</a>
+      </div>
+      <a href="#upload" class="btn btn-primary"><i class="fas fa-upload"></i> Upload Photo</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Photo sharing, built for photographers</p>
+        <h1>Every photo<br />deserves the <em>right</em> frame.</h1>
+        <p class="lede">FrameVerse is where photographers upload, title, and share their work — then watch it get discovered, reviewed, and talked about. No noise, no filters on your craft. Just the shot.</p>
+        <div class="hero-ctas">
+          <a href="#upload" class="btn btn-primary">Upload your first photo</a>
+          <a href="#gallery" class="btn btn-ghost">Browse the gallery</a>
+        </div>
+        <div class="hero-meta">
+          <div><span class="num" id="photoCountHero">0</span><span class="label">Photos shared</span></div>
+          <div><span class="num" id="reviewCountHero">0</span><span class="label">Reviews given</span></div>
+          <div><span class="num">f/1.8</span><span class="label">Wide open, always</span></div>
+        </div>
+      </div>
+
+      <div class="stack-stage" id="stackStage">
+        <div class="glow-ring"></div>
+        <div class="stack" id="stack">
+          <div class="print" id="latestPrint1">
+            <div class="placeholder-tone"></div>
+            <div class="info"><span>latest photo</span><span>—</span></div>
+          </div>
+          <div class="print" id="latestPrint2">
+            <div class="placeholder-tone" style="background:radial-gradient(ellipse at 60% 30%, #7dd3c0, #1f2b2a 70%);"></div>
+            <div class="info"><span>community</span><span>—</span></div>
+          </div>
+          <div class="print" id="latestPrint3">
+            <div class="placeholder-tone" style="background:radial-gradient(ellipse at 40% 60%, #b892e8, #241c33 70%);"></div>
+            <div class="info"><span>wall</span><span>—</span></div>
+          </div>
+          <div class="print" id="latestPrint4">
+            <div class="placeholder-tone" style="background:radial-gradient(ellipse at 70% 50%, #e8828f, #2b1f22 70%);"></div>
+            <div class="info"><span>gallery</span><span>—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPLOAD SECTION -->
+  <section id="upload">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Upload to the wall</h2>
+        <p>Share your shot with the community. Add a title, your name, and a description.</p>
+      </div>
+      <div class="upload-area">
+        <form id="uploadForm" class="upload-form">
+          <div class="form-group">
+            <label for="photoFile"><i class="fas fa-image"></i> Photo</label>
+            <input type="file" id="photoFile" accept="image/*" required />
+          </div>
+          <div class="form-group">
+            <label for="photographerName"><i class="fas fa-user"></i> Photographer</label>
+            <input type="text" id="photographerName" placeholder="Your name" required />
+          </div>
+          <div class="form-group full-width">
+            <label for="photoTitle"><i class="fas fa-tag"></i> Title</label>
+            <input type="text" id="photoTitle" placeholder="Give your photo a title" required />
+          </div>
+          <div class="form-group full-width">
+            <label for="photoDesc"><i class="fas fa-pen"></i> Description</label>
+            <textarea id="photoDesc" placeholder="Tell the story behind the shot..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary upload-btn full-width">
+            <i class="fas fa-upload"></i> Upload Photo
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATUS BOARD -->
+  <section id="status">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What's actually live right now</h2>
+        <p>FrameVerse v1 is a working starter — not a mockup. Here's the honest split between what you can use today and what's still in development.</p>
+      </div>
+
+      <div class="board" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--glow);">
+        <div class="board-col" style="background:var(--ink);padding:40px 42px;transition:background 0.3s ease;">
+          <h3 style="font-size:15px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+            <span class="dot live" style="width:10px;height:10px;border-radius:50%;background:var(--safelight);box-shadow:0 0 0 4px rgba(125,211,192,0.15);"></span> Live in v1.0
+          </h3>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">📸</span> Modern landing page <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">shipped</span>
+          </div>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">📤</span> Upload photo <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">shipped</span>
+          </div>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">👤</span> Photographer name <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">shipped</span>
+          </div>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">📝</span> Title &amp; description <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">shipped</span>
+          </div>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">🖼️</span> Local gallery <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">shipped</span>
+          </div>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">⭐</span> Photo reviews <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">NEW</span>
+          </div>
+          <div class="feature-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--paper);transition:padding-left 0.3s ease,color 0.3s ease;">
+            <span class="ico" style="font-size:18px;width:26px;text-align:center;">💾</span> Local storage <span class="tag live-tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--safelight);color:var(--safelight);background:rgba(255,255,255,0.02);">shipped</span>
+          </div>
+        </div>
+        <div class="board-col" style="background:var(--ink);padding:40px 42px;transition:background 0.3s ease;">
+          <h3 style="font-size:15px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+            <span class="dot dev" style="width:10px;height:10px;border-radius:50%;background:var(--flash);box-shadow:0 0 0 4px rgba(255,107,53,0.15);"></span> Building toward v2.0
+          </h3>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">📷</span> Masonry gallery <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">🌙</span> Glassmorphism UI <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">🔍</span> Categories &amp; filters <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">🖼️</span> Full-screen viewer <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">👤</span> User profiles <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">☁️</span> FastAPI + PostgreSQL <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+          <div class="feature-row dev" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:padding-left 0.3s ease,color 0.3s ease;"><span class="ico" style="font-size:18px;width:26px;text-align:center;">📊</span> Trending photos <span class="tag" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,0.02);">planned</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The community wall</h2>
+        <p>Every photo uploaded by the community, displayed here in all its glory. <span id="photoCount" style="color:var(--flash);"></span></p>
+      </div>
+      <div class="gallery" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW MODAL -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-star" style="color:var(--flash);"></i> Reviews</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="review-photo" id="modalPhoto">
+        <img src="" alt="Review photo" />
+      </div>
+      <div class="review-list" id="reviewList">
+        <div style="color:var(--muted);text-align:center;padding:20px 0;">No reviews yet. Be the first!</div>
+      </div>
+      <div class="review-form">
+        <div class="form-group">
+          <label for="reviewerName">Your name</label>
+          <input type="text" id="reviewerName" placeholder="Enter your name" />
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="star-select" id="starSelect">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reviewText">Your review</label>
+          <textarea id="reviewText" placeholder="What do you think about this photo?"></textarea>
+        </div>
+        <button class="btn btn-primary submit-review" id="submitReview">
+          <i class="fas fa-pen"></i> Submit Review
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <div class="toast-title" id="toastTitle">✨ Success!</div>
+    <div class="toast-msg" id="toastMsg">Your action was completed.</div>
+  </div>
+
+  <footer class="wrap" style="border-top:1px solid var(--line);padding:36px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);">
+    <span>FrameVerse — v1.0 · Community reviews</span>
+    <span><i class="fas fa-camera" style="color:var(--flash);"></i> #photography</span>
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. DATA STORE
+    // ============================================================
+    const STORAGE_KEY = 'frameverse_photos';
+    let photos = [];
+
+    function loadPhotos() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) photos = JSON.parse(stored);
+        else photos = [];
+      } catch (e) { photos = []; }
+      return photos;
+    }
+
+    function savePhotos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(photos));
+    }
+
+    // ============================================================
+    // 2. 3D STACK PARALLAX
+    // ============================================================
+    const stage = document.getElementById('stackStage');
+    const stack = document.getElementById('stack');
+    let targetX = 0, targetY = 0, curX = 0, curY = 0;
+
+    function onMove(e) {
+      const rect = stage.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      targetX = px * 28;
+      targetY = py * -28;
+    }
+    window.addEventListener('mousemove', onMove);
+
+    function animateStack() {
+      curX += (targetX - curX) * 0.06;
+      curY += (targetY - curY) * 0.06;
+      stack.style.transform = `rotateY(${curX}deg) rotateX(${curY}deg)`;
+      requestAnimationFrame(animateStack);
+    }
+    animateStack();
+
+    let floatT = 0;
+    setInterval(() => {
+      floatT += 0.04;
+      stage.style.transform = `translateY(${Math.sin(floatT) * 8}px)`;
+    }, 40);
+
+    // ============================================================
+    // 3. UPDATE HERO STACK WITH LATEST PHOTOS
+    // ============================================================
+    function updateHeroStack() {
+      const prints = [
+        document.getElementById('latestPrint1'),
+        document.getElementById('latestPrint2'),
+        document.getElementById('latestPrint3'),
+        document.getElementById('latestPrint4')
+      ];
+
+      // Get latest 4 photos (or fewer)
+      const latest = photos.slice(-4).reverse();
+      // Pad with nulls if needed
+      while (latest.length < 4) latest.push(null);
+
+      prints.forEach((print, index) => {
+        const photo = latest[index];
+        if (photo) {
+          // Replace content with image
+          print.innerHTML = `
+            <img src="${photo.dataUrl}" alt="${photo.title}" />
+            <div class="info">
+              <span>${photo.title}</span>
+              <span>by ${photo.photographer}</span>
+            </div>
+            <div class="review-count">
+              <i class="fas fa-star"></i> ${(photo.reviews || []).length}
+            </div>
+          `;
+        } else {
+          // Placeholder
+          const colors = [
+            'radial-gradient(ellipse at 30% 40%, #d97a3f, #3a2b22 70%)',
+            'radial-gradient(ellipse at 60% 30%, #7dd3c0, #1f2b2a 70%)',
+            'radial-gradient(ellipse at 40% 60%, #b892e8, #241c33 70%)',
+            'radial-gradient(ellipse at 70% 50%, #e8828f, #2b1f22 70%)'
+          ];
+          const labels = ['latest photo', 'community', 'wall', 'gallery'];
+          print.innerHTML = `
+            <div class="placeholder-tone" style="background:${colors[index]};"></div>
+            <div class="info">
+              <span>${labels[index]}</span>
+              <span>—</span>
+            </div>
+          `;
+        }
+      });
+    }
+
+    // ============================================================
+    // 4. RENDER GALLERY
+    // ============================================================
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const count = document.getElementById('photoCount');
+      const heroCount = document.getElementById('photoCountHero');
+      const reviewCount = document.getElementById('reviewCountHero');
+      if (!grid) return;
+
+      let totalReviews = 0;
+      photos.forEach(p => totalReviews += (p.reviews || []).length);
+
+      if (heroCount) heroCount.textContent = photos.length;
+      if (reviewCount) reviewCount.textContent = totalReviews;
+
+      if (photos.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-gallery" style="grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted);">
+            <i class="fas fa-camera" style="font-size:48px;margin-bottom:16px;opacity:0.3;"></i>
+            <h3 style="font-size:20px;color:var(--paper);margin-bottom:8px;">No photos yet</h3>
+            <p>Be the first to upload a shot to the wall!</p>
+          </div>
+        `;
+        if (count) count.textContent = '(0 photos)';
+        updateHeroStack();
+        return;
+      }
+
+      let html = '';
+      photos.forEach((photo, index) => {
+        const reviews = photo.reviews || [];
+        const avgRating = reviews.length > 0 
+          ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+          : '—';
+        html += `
+          <div class="gcard" data-index="${index}">
+            <img src="${photo.dataUrl}" alt="${photo.title}" loading="lazy" />
+            <div class="cap">
+              <div class="title">${escapeHtml(photo.title)}</div>
+              <div class="who"><i class="fas fa-user"></i> ${escapeHtml(photo.photographer)}</div>
+              <div class="meta">
+                <span>${photo.description ? escapeHtml(photo.description) : ''}</span>
+                <button class="review-btn" data-index="${index}">
+                  <i class="fas fa-star"></i> ${avgRating} (${reviews.length})
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+      if (count) count.textContent = `(${photos.length} photos)`;
+
+      // Attach review button events
+      document.querySelectorAll('.review-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const idx = parseInt(this.dataset.index);
+          openReviewModal(idx);
+        });
+      });
+
+      updateHeroStack();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ============================================================
+    // 5. REVIEW MODAL
+    // ============================================================
+    let currentReviewIndex = -1;
+    let selectedRating = 0;
+
+    const modal = document.getElementById('reviewModal');
+    const modalClose = document.getElementById('modalClose');
+    const modalPhoto = document.getElementById('modalPhoto');
+    const reviewList = document.getElementById('reviewList');
+    const reviewerName = document.getElementById('reviewerName');
+    const reviewText = document.getElementById('reviewText');
+    const submitReviewBtn = document.getElementById('submitReview');
+    const starSelect = document.getElementById('starSelect');
+
+    function openReviewModal(index) {
+      currentReviewIndex = index;
+      const photo = photos[index];
+      if (!photo) return;
+
+      // Set photo
+      modalPhoto.innerHTML = `<img src="${photo.dataUrl}" alt="${photo.title}" />`;
+
+      // Render reviews
+      const reviews = photo.reviews || [];
+      if (reviews.length === 0) {
+        reviewList.innerHTML = `<div style="color:var(--muted);text-align:center;padding:20px 0;">No reviews yet. Be the first!</div>`;
+      } else {
+        reviewList.innerHTML = reviews.map(r => `
+          <div class="review-item">
+            <div class="reviewer">${escapeHtml(r.name)}</div>
+            <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+            <div class="review-text">${escapeHtml(r.text)}</div>
+          </div>
+        `).join('');
+      }
+
+      // Reset form
+      reviewerName.value = '';
+      reviewText.value = '';
+      selectedRating = 0;
+      updateStars();
+
+      modal.classList.add('active');
+    }
+
+    function closeReviewModal() {
+      modal.classList.remove('active');
+    }
+
+    // Star selection
+    starSelect.querySelectorAll('.star').forEach(star => {
+      star.addEventListener('click', function() {
+        selectedRating = parseInt(this.dataset.value);
+        updateStars();
+      });
+      star.addEventListener('mouseenter', function() {
+        const val = parseInt(this.dataset.value);
+        starSelect.querySelectorAll('.star').forEach(s => {
+          if (parseInt(s.dataset.value) <= val) s.style.color = 'var(--flash)';
+          else s.style.color = 'var(--muted)';
+        });
+      });
+      star.addEventListener('mouseleave', function() {
+        updateStars();
+      });
+    });
+
+    function updateStars() {
+      starSelect.querySelectorAll('.star').forEach(s => {
+        const val = parseInt(s.dataset.value);
+        if (val <= selectedRating) {
+          s.classList.add('active');
+          s.style.color = 'var(--flash)';
+        } else {
+          s.classList.remove('active');
+          s.style.color = 'var(--muted)';
+        }
+      });
+    }
+
+    // Submit review
+    submitReviewBtn.addEventListener('click', function() {
+      const name = reviewerName.value.trim() || 'Anonymous';
+      const text = reviewText.value.trim();
+      const rating = selectedRating;
+
+      if (rating === 0) {
+        showToast('⚠️ No rating', 'Please select a star rating.', true);
+        return;
+      }
+
+      if (!text) {
+        showToast('⚠️ Empty review', 'Please write a review.', true);
+        return;
+      }
+
+      const photo = photos[currentReviewIndex];
+      if (!photo) return;
+
+      if (!photo.reviews) photo.reviews = [];
+      photo.reviews.push({
+        name: name,
+        rating: rating,
+        text: text,
+        timestamp: new Date().toISOString()
+      });
+
+      savePhotos();
+      renderGallery();
+      closeReviewModal();
+      showToast('⭐ Review added!', `You rated "${photo.title}" ${rating} stars.`);
+    });
+
+    // Close modal events
+    modalClose.addEventListener('click', closeReviewModal);
+    modal.addEventListener('click', function(e) {
+      if (e.target === this) closeReviewModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeReviewModal();
+    });
+
+    // ============================================================
+    // 6. UPLOAD FORM
+    // ============================================================
+    const form = document.getElementById('uploadForm');
+    const toast = document.getElementById('toast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMsg = document.getElementById('toastMsg');
+    let toastTimeout = null;
+
+    function showToast(title, msg, isError = false) {
+      toastTitle.textContent = title;
+      toastMsg.textContent = msg;
+      toast.style.borderColor = isError ? '#ff6b6b' : 'var(--line)';
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 5000);
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const fileInput = document.getElementById('photoFile');
+      const nameInput = document.getElementById('photographerName');
+      const titleInput = document.getElementById('photoTitle');
+      const descInput = document.getElementById('photoDesc');
+
+      const file = fileInput.files[0];
+      const photographer = nameInput.value.trim() || 'Anonymous';
+      const title = titleInput.value.trim() || 'Untitled';
+      const description = descInput.value.trim();
+
+      if (!file) {
+        showToast('⚠️ Missing file', 'Please select a photo to upload.', true);
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        showToast('⚠️ Invalid file', 'Please upload an image file.', true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const dataUrl = event.target.result;
+
+        const photoEntry = {
+          id: Date.now(),
+          photographer: photographer,
+          title: title,
+          description: description,
+          dataUrl: dataUrl,
+          reviews: [],
+          timestamp: new Date().toISOString(),
+        };
+
+        photos.push(photoEntry);
+        savePhotos();
+        renderGallery();
+        form.reset();
+        showToast('📸 Photo uploaded!', `"${title}" by ${photographer} is now on the wall.`);
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    // ============================================================
+    // 7. INIT
+    // ============================================================
+    loadPhotos();
+    renderGallery();
+
+    // Smooth scroll for nav
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    console.log('📸 FrameVerse — Community Reviews');
+    console.log(`📷 ${photos.length} photos in local storage.`);
+    console.log('⭐ Review system active!');
+  </script>
+
+</body>
+</html>
